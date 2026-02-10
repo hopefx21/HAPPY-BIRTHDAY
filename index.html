@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Curves — Birthday</title>
+<style>
+  *{margin:0;box-sizing:border-box;}
+  body{
+    background:#05050a;
+    color:#e5e7eb;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    text-align:center;
+    overflow:hidden;
+  }
+  h1{letter-spacing:3px;margin-bottom:8px;}
+  #sub{opacity:0.8;margin-bottom:25px;}
+
+  #dots{
+    position:relative;
+    width:320px;
+    height:180px;
+    margin:20px 0 30px 0;
+  }
+  .candle{
+    position:absolute;
+    width:6px;
+    height:60px;
+    background:#c63636;
+    border-radius:3px;
+    transform-origin:bottom center;
+    transition:transform 2.5s ease-in-out;
+  }
+  .flame{
+    position:absolute;
+    width:14px;
+    height:18px;
+    background:radial-gradient(circle at 50% 70%, #fff6a5, #ffb703 60%, #ff7b00);
+    border-radius:60% 60% 50% 50%;
+    top:-22px;
+    left:-4px;
+    opacity:0;
+    filter:blur(0.5px);
+    animation: flicker 0.18s infinite alternate;
+  }
+  @keyframes flicker{
+    from{transform:scaleY(1) scaleX(1);} to{transform:scaleY(0.9) scaleX(1.05);} }
+
+  #wish{
+    max-width:620px;
+    line-height:1.7;
+    opacity:0;
+    transform:translateY(20px);
+    transition:all 1.2s ease-in-out;
+  }
+  #reveal{margin-top:20px;font-size:12px;opacity:0.6;}
+
+  canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+</style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <h1>CURVES</h1>
+  <p id="sub">A shape that fights itself — yet keeps me alive.</p>
+
+  <audio id="bg" src="mirror-lil-wayne.mp3" loop></audio>
+  <div id="dots"></div>
+  <p style="font-size:12px; opacity:0.7;">Tap anywhere to light the candles & make a wish</p>
+
+  <p id="wish">
+    Happy Birthday to me. 🎂<br/><br/>
+    Years of seasons — of bending without breaking, learning patterns,
+    reading charts, and still standing when the pressure was high.
+    My body carries a curved question, but my spirit carries an answer: resilience.
+    May this year bring clarity, strength, creativity, and steady growth.
+    I am still here. I am still rising.
+  </p>
+
+  <div id="reveal">Years with curved cell — and still here.</div>
+
+<script>
+// --- Create candles ---
+const container = document.getElementById('dots');
+const total = 22; // number of candles
+const spacing = 300 / (total - 1);
+const candles = [];
+
+for(let i = 0; i < total; i++){
+  const c = document.createElement('div');
+  c.className = 'candle';
+  c.style.left = (i * spacing) + 'px';
+  c.style.top = '80px';
+
+  const f = document.createElement('div');
+  f.className = 'flame';
+  c.appendChild(f);
+
+  container.appendChild(c);
+  candles.push({c,f});
+}
+
+// --- Confetti system ---
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const pieces = [];
+function spawnConfetti(){
+  for(let i=0;i<120;i++){
+    pieces.push({
+      x: Math.random()*canvas.width,
+      y: -10,
+      r: Math.random()*6+2,
+      d: Math.random()*3+1,
+      vx: (Math.random()-0.5)*2,
+      color: `hsl(${Math.random()*360},80%,70%)`
+    });
+  }
+}
+function drawConfetti(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pieces.forEach(p=>{
+    p.y += p.d;
+    p.x += p.vx;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+  });
+}
+setInterval(drawConfetti, 20);
+
+// --- Interaction: light candles + music + curve + confetti ---
+function lightUp(){
+  document.getElementById('bg').play();
+
+  candles.forEach((obj,i)=>{
+    const curve = Math.sin((i/total) * Math.PI) * 35;
+    obj.c.style.transform = `translateY(${curve}px)`;
+    obj.f.style.opacity = '1';
+  });
+
+  const w = document.getElementById('wish');
+  w.style.opacity = '1';
+  w.style.transform = 'translateY(0)';
+
+  spawnConfetti();
+}
+
+document.body.addEventListener('click', lightUp, {once:true});
+window.addEventListener('resize', ()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
